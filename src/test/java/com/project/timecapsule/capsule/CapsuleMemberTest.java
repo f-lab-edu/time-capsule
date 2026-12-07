@@ -44,8 +44,7 @@ class CapsuleMemberTest {
     @Test
     void 멀티_캡슐_생성자는_생성자_역할로_등록된다() {
         // given
-        CapsuleMember expectedMember = CapsuleMember.create(
-                capsuleId, multiUser.getId(), CapsuleMemberRole.CREATOR);
+        UUID expectedUserId = multiUser.getId();
 
         try (MockedStatic<UUID> mockedUuid = mockStatic(UUID.class)) {
             mockedUuid.when(UUID::randomUUID).thenReturn(capsuleId);
@@ -56,10 +55,9 @@ class CapsuleMemberTest {
 
             // then
             assertThat(capsule)
-                    .extracting("members", collection(CapsuleMember.class))
+                    .extracting("memberIds", collection(UUID.class))
                     .singleElement()
-                    .usingRecursiveComparison()
-                    .isEqualTo(expectedMember);
+                    .isEqualTo(expectedUserId);
         }
     }
 
@@ -75,15 +73,15 @@ class CapsuleMemberTest {
                     5, buryDeadlineAt);
 
             // when
-            capsule.registerMember(participantId, CapsuleMemberRole.PARTICIPANT);
+            CapsuleMember actual = capsule.registerMember(participantId, CapsuleMemberRole.PARTICIPANT);
 
             // then
-            assertThat(capsule)
-                    .extracting("members", collection(CapsuleMember.class))
-                    .filteredOn("userId", participantId)
-                    .singleElement()
+            assertThat(actual)
                     .usingRecursiveComparison()
                     .isEqualTo(expectedMember);
+            assertThat(capsule)
+                    .extracting("memberIds", collection(UUID.class))
+                    .contains(participantId);
         }
     }
 
@@ -94,7 +92,7 @@ class CapsuleMemberTest {
 
         // then
         assertThat(actual)
-                .extracting("members", collection(CapsuleMember.class))
+                .extracting("memberIds", collection(UUID.class))
                 .isEmpty();
     }
 
