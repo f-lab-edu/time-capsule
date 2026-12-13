@@ -1,5 +1,7 @@
 package com.project.timecapsule.capsule;
 
+import com.project.timecapsule.capsule.policy.MultiCapsulePolicy;
+import com.project.timecapsule.capsule.policy.SingleCapsulePolicy;
 import com.project.timecapsule.enums.CapsuleMemberRole;
 import com.project.timecapsule.user.User;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,7 +53,7 @@ class CapsuleMemberTest {
 
             // when
             Capsule capsule = multiUser.createCapsule("멀티 캡슐", openAt, location,
-                    5, buryDeadlineAt);
+                    new MultiCapsulePolicy(5, buryDeadlineAt));
 
             // then
             assertThat(capsule)
@@ -70,7 +72,7 @@ class CapsuleMemberTest {
         try (MockedStatic<UUID> mockedUuid = mockStatic(UUID.class)) {
             mockedUuid.when(UUID::randomUUID).thenReturn(capsuleId);
             Capsule capsule = multiUser.createCapsule("멀티 캡슐", openAt, location,
-                    5, buryDeadlineAt);
+                    new MultiCapsulePolicy(5, buryDeadlineAt));
 
             // when
             CapsuleMember actual = capsule.registerMember(participantId, CapsuleMemberRole.PARTICIPANT);
@@ -88,7 +90,8 @@ class CapsuleMemberTest {
     @Test
     void 싱글_캡슐은_멤버_없이_생성된다() {
         // when
-        Capsule actual = singleUser.createCapsule("싱글 캡슐", openAt, location);
+        Capsule actual = singleUser.createCapsule("싱글 캡슐", openAt, location,
+                new SingleCapsulePolicy());
 
         // then
         assertThat(actual)
@@ -101,7 +104,7 @@ class CapsuleMemberTest {
     void 멀티_캡슐의_정원이_차면_새로운_멤버를_추가할_수_없다(int maxMembers) {
         // given
         Capsule capsule = multiUser.createCapsule("멀티 캡슐", openAt, location,
-                maxMembers, buryDeadlineAt);
+                new MultiCapsulePolicy(maxMembers, buryDeadlineAt));
 
         for (int cnt = 1; cnt < maxMembers; cnt++) {
             UUID memberId = new UUID(1L, cnt);
@@ -117,7 +120,7 @@ class CapsuleMemberTest {
     void 같은_캡슐에_동일한_사용자를_중복_등록할_수_없다() {
         // given
         Capsule capsule = multiUser.createCapsule("멀티 캡슐", openAt, location,
-                5, buryDeadlineAt);
+                new MultiCapsulePolicy(5, buryDeadlineAt));
         capsule.registerMember(participantId, CapsuleMemberRole.PARTICIPANT);
         UUID sameUserId = UUID.fromString(participantId.toString());
 

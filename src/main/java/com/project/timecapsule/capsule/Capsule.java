@@ -1,5 +1,6 @@
 package com.project.timecapsule.capsule;
 
+import com.project.timecapsule.capsule.policy.CapsulePolicy;
 import com.project.timecapsule.enums.CapsuleMemberRole;
 import com.project.timecapsule.enums.CapsuleMode;
 import com.project.timecapsule.enums.CapsuleStatus;
@@ -11,12 +12,12 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-public abstract class Capsule {
+public class Capsule {
 
     private final UUID id;
     private final String title;
     private final CapsuleMode mode;
-    private final int maxMembers;
+    private final CapsulePolicy policy;
     private CapsuleStatus status;
     private final LocalDateTime openAt;
 
@@ -32,18 +33,21 @@ public abstract class Capsule {
 
     private final Set<UUID> memberIds = new HashSet<>();
 
-    Capsule(UUID createdBy, String title, CapsuleMode mode, int maxMembers,
-            LocalDateTime openAt, Location location) {
+    public Capsule(UUID createdBy, String title, LocalDateTime openAt, Location location,
+                   CapsulePolicy policy) {
         LocalDateTime createdAt = LocalDateTime.now();
 
-        //검증
+        if (policy == null) {
+            throw new IllegalArgumentException(ErrorCode.CAPSULE_POLICY_REQUIRED.getMessage());
+        }
         validateTitle(title);
         validateOpenAt(openAt, createdAt);
+        policy.validateBuryDeadlineAt(createdAt, openAt);
 
         this.id = UUID.randomUUID();
         this.title = title;
-        this.mode = mode;
-        this.maxMembers = maxMembers;
+        this.mode = policy.getMode();
+        this.policy = policy;
         this.status = CapsuleStatus.DRAFT;
         this.openAt = openAt;
         this.location = location;
@@ -55,6 +59,17 @@ public abstract class Capsule {
         this.isDeleted = false;
         this.deletedAt = null;
         this.deletedBy = null;
+
+        //멀티캡슐인 경우 캡슐 멤버 등록
+        UUID initialMemberId = policy.initialMemberId(createdBy);
+        if (initialMemberId != null) {
+            registerMember(initialMemberId, CapsuleMemberRole.CREATOR);
+        }
+    }
+
+    public static Capsule create(UUID createdBy, String title, LocalDateTime openAt, Location location,
+                                 CapsulePolicy policy) {
+        return new Capsule(createdBy, title, openAt, location, policy);
     }
 
     private static void validateTitle(String title) {
@@ -78,10 +93,6 @@ public abstract class Capsule {
         }
     }
 
-    LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
     protected CapsuleMember registerMember(UUID userId, CapsuleMemberRole role) {
         //같은 유저가 이미 등록되어있는지 확인
         if (memberIds.contains(userId)) {
@@ -89,7 +100,7 @@ public abstract class Capsule {
         }
 
         //캡슐 정원 확인
-        if (memberIds.size() >= maxMembers) {
+        if (!policy.canJoin(memberIds.size())) {
             throw new IllegalStateException(ErrorCode.CAPSULE_IS_FULL.getMessage());
         }
 
@@ -98,13 +109,8 @@ public abstract class Capsule {
         return member;
     }
 
-    boolean isCreatedBy(UUID userId) {
-        return createdBy.equals(userId);
-    }
-
-
     public boolean isHost(UUID userId) {
-        return false;
+        return policy.isHost(createdBy, userId);
     }
 
 }

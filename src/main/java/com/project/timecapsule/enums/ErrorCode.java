@@ -6,6 +6,9 @@ import org.springframework.http.HttpStatus;
 @Getter
 public enum ErrorCode {
 
+    // 캡슐 정책
+    CAPSULE_POLICY_REQUIRED(HttpStatus.BAD_REQUEST, "캡슐 생성 정책은 필수입니다."),
+
     // 캡슐 제목
     TITLE_REQUIRED(HttpStatus.BAD_REQUEST, "캡슐 제목은 필수입니다."),
     TITLE_TOO_LONG(HttpStatus.BAD_REQUEST, "캡슐 제목은 50자 이하여야 합니다."),
