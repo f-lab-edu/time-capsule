@@ -60,4 +60,12 @@ public final class MultiCapsulePolicy implements CapsulePolicy {
         }
     }
 
+    @Override
+    public boolean isBuryDeadlineReached(LocalDateTime now) {
+        if (now.isBefore(buryDeadlineAt)) {
+            return false;
+        }
+        return true;
+    }
+
 }

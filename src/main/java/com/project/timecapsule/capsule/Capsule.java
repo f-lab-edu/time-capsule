@@ -106,6 +106,23 @@ public class Capsule {
         return member;
     }
 
+    void validateCanWrite(UUID capsuleId, UUID userId) {
+        //유저 확인
+        if (!id.equals(capsuleId) || !memberIds.contains(userId)) {
+            throw new IllegalStateException(ErrorCode.NOT_CAPSULE_MEMBER.getMessage());
+        }
+
+        //캡슐 상태 확인
+        if (status != CapsuleStatus.DRAFT) {
+            throw new IllegalStateException(ErrorCode.CAPSULE_NOT_WRITABLE.getMessage());
+        }
+
+        //묻기 예정 시각 도달 여부 확인
+        if (policy.isBuryDeadlineReached(LocalDateTime.now())) {
+            throw new IllegalStateException(ErrorCode.CAPSULE_WRITE_DEADLINE_PASSED.getMessage());
+        }
+    }
+
     public boolean isHost(UUID userId) {
         return policy.isHost(createdBy, userId);
     }
