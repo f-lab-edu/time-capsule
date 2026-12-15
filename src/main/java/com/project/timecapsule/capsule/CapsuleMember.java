@@ -24,4 +24,11 @@ public final class CapsuleMember {
     boolean isUser(UUID userId) {
         return Objects.equals(this.userId, userId);
     }
+
+    public CapsuleContent writeContent(Capsule capsule, String body) {
+        //작성 가능 여부 확인
+        capsule.validateCanWrite(capsuleId, userId);
+
+        return CapsuleContent.create(capsuleId, userId, body);
+    }
 }

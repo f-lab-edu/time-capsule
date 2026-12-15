@@ -31,4 +31,9 @@ public final class SingleCapsulePolicy implements CapsulePolicy {
         return false;
     }
 
+    @Override
+    public boolean isBuryDeadlineReached(LocalDateTime now) {
+        return false;
+    }
+
 }

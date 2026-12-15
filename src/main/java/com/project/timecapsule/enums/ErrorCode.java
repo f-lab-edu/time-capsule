@@ -32,7 +32,13 @@ public enum ErrorCode {
     BURY_DEADLINE_AT_NOT_BEFORE_OPEN_AT(HttpStatus.BAD_REQUEST, "묻기 예정 시각은 캡슐 오픈 시각보다 앞서야 합니다."),
 
     // 캡슐 장소
-    LOCATION_OUT_OF_RANGE(HttpStatus.BAD_REQUEST, "장소는 국내 지도 선택 범위 내에서 지정해야 합니다.");
+    LOCATION_OUT_OF_RANGE(HttpStatus.BAD_REQUEST, "장소는 국내 지도 선택 범위 내에서 지정해야 합니다."),
+
+    // 캡슐 컨텐츠
+    NOT_CAPSULE_MEMBER(HttpStatus.FORBIDDEN, "캡슐 멤버만 컨텐츠를 작성할 수 있습니다."),
+    CAPSULE_NOT_WRITABLE(HttpStatus.CONFLICT, "작성 중인 캡슐에만 컨텐츠를 추가할 수 있습니다."),
+    CAPSULE_WRITE_DEADLINE_PASSED(HttpStatus.CONFLICT, "묻기 예정 시각이 지난 캡슐에는 컨텐츠를 작성할 수 없습니다."),
+    CONTENT_BODY_REQUIRED(HttpStatus.BAD_REQUEST, "컨텐츠 내용은 필수입니다.");
 
     private final HttpStatus status;
     private final String message;
