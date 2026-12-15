@@ -11,9 +11,7 @@ public interface CapsulePolicy {
 
     void validateBuryDeadlineAt(LocalDateTime createdAt, LocalDateTime openAt);
 
-    UUID initialMemberId(UUID createdBy);
-
-    boolean canJoin(int curMemberCount);
+    boolean canAddMember(int curMemberCount);
 
     boolean isHost(UUID createdBy, UUID userId);
 

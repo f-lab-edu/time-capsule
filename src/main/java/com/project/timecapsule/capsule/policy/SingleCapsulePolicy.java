@@ -7,6 +7,8 @@ import java.util.UUID;
 
 public final class SingleCapsulePolicy implements CapsulePolicy {
 
+    private static final int MAX_MEMBERS = 1;
+
     @Override
     public CapsuleMode getMode() {
         return CapsuleMode.SINGLE;
@@ -17,13 +19,11 @@ public final class SingleCapsulePolicy implements CapsulePolicy {
     }
 
     @Override
-    public UUID initialMemberId(UUID createdBy) {
-        return null;
-    }
-
-    @Override
-    public boolean canJoin(int curMemberCount) {
-        return false;
+    public boolean canAddMember(int curMemberCount) {
+        if (curMemberCount >= MAX_MEMBERS) {
+            return false;
+        }
+        return true;
     }
 
     @Override

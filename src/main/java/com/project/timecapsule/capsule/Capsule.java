@@ -60,11 +60,8 @@ public class Capsule {
         this.deletedAt = null;
         this.deletedBy = null;
 
-        //멀티캡슐인 경우 캡슐 멤버 등록
-        UUID initialMemberId = policy.initialMemberId(createdBy);
-        if (initialMemberId != null) {
-            registerMember(initialMemberId, CapsuleMemberRole.CREATOR);
-        }
+        //캡슐 멤버 등록
+        registerMember(createdBy, CapsuleMemberRole.CREATOR);
     }
 
     public static Capsule create(UUID createdBy, String title, LocalDateTime openAt, Location location,
@@ -100,7 +97,7 @@ public class Capsule {
         }
 
         //캡슐 정원 확인
-        if (!policy.canJoin(memberIds.size())) {
+        if (!policy.canAddMember(memberIds.size())) {
             throw new IllegalStateException(ErrorCode.CAPSULE_IS_FULL.getMessage());
         }
 

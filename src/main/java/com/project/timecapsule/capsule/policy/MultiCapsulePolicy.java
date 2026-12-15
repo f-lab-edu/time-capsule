@@ -42,12 +42,7 @@ public final class MultiCapsulePolicy implements CapsulePolicy {
     }
 
     @Override
-    public UUID initialMemberId(UUID createdBy) {
-        return createdBy;
-    }
-
-    @Override
-    public boolean canJoin(int curMemberCount) {
+    public boolean canAddMember(int curMemberCount) {
         if (curMemberCount >= maxMembers) {
             return false;
         }

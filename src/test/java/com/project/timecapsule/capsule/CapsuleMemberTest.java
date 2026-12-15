@@ -88,7 +88,10 @@ class CapsuleMemberTest {
     }
 
     @Test
-    void 싱글_캡슐은_멤버_없이_생성된다() {
+    void 싱글_캡슐_생성자는_생성자_역할로_등록된다() {
+        // given
+        UUID expectedUserId = singleUser.getId();
+
         // when
         Capsule actual = singleUser.createCapsule("싱글 캡슐", openAt, location,
                 new SingleCapsulePolicy());
@@ -96,7 +99,8 @@ class CapsuleMemberTest {
         // then
         assertThat(actual)
                 .extracting("memberIds", collection(UUID.class))
-                .isEmpty();
+                .singleElement()
+                .isEqualTo(expectedUserId);
     }
 
     @ParameterizedTest
