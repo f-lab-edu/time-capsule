@@ -15,6 +15,6 @@ public interface CapsulePolicy {
 
     boolean isHost(UUID createdBy, UUID userId);
 
-    boolean isBuryDeadlineReached(LocalDateTime now);
+    boolean isBuryDeadlineReached();
 
 }

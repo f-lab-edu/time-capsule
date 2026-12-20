@@ -127,7 +127,7 @@ public class Capsule {
         }
 
         //묻기 예정 시각 도달 여부 확인
-        if (policy.isBuryDeadlineReached(LocalDateTime.now())) {
+        if (policy.isBuryDeadlineReached()) {
             throw new IllegalStateException(ErrorCode.CAPSULE_WRITE_DEADLINE_PASSED.getMessage());
         }
     }
