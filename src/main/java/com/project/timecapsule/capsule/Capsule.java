@@ -8,7 +8,9 @@ import com.project.timecapsule.enums.ErrorCode;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -32,6 +34,7 @@ public class Capsule {
     private UUID deletedBy;
 
     private final Set<UUID> memberIds = new HashSet<>();
+    private final List<CapsuleContent> contents = new ArrayList<>();
 
     public Capsule(UUID createdBy, String title, LocalDateTime openAt, Location location,
                    CapsulePolicy policy) {
@@ -106,9 +109,15 @@ public class Capsule {
         return member;
     }
 
-    void validateCanWrite(UUID capsuleId, UUID userId) {
+    public void addContent(UUID userId, String body) {
+        validateCanWriteContent(userId);
+        CapsuleContent content = CapsuleContent.create(id, userId, body);
+        contents.add(content);
+    }
+
+    private void validateCanWriteContent(UUID userId) {
         //유저 확인
-        if (!id.equals(capsuleId) || !memberIds.contains(userId)) {
+        if (!memberIds.contains(userId)) {
             throw new IllegalStateException(ErrorCode.NOT_CAPSULE_MEMBER.getMessage());
         }
 

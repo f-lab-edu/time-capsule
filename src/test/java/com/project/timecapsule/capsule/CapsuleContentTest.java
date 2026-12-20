@@ -18,6 +18,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.InstanceOfAssertFactories.collection;
 import static org.mockito.Mockito.mockStatic;
 
 @DisplayName("캡슐 컨텐츠 작성 테스트")
@@ -30,8 +31,6 @@ class CapsuleContentTest {
     private LocalDateTime buryDeadlineAt;
     private Capsule singleCapsule;
     private Capsule multiCapsule;
-    private CapsuleMember singleCreator;
-    private CapsuleMember multiCreator;
 
     @BeforeEach
     void beforeEach() {
@@ -52,9 +51,6 @@ class CapsuleContentTest {
             multiCapsule = creator.createCapsule("멀티 캡슐", openAt, location,
                     new MultiCapsulePolicy(5, buryDeadlineAt));
         }
-
-        singleCreator = CapsuleMember.create(singleCapsuleId, creator.getId(), CapsuleMemberRole.CREATOR);
-        multiCreator = CapsuleMember.create(multiCapsuleId, creator.getId(), CapsuleMemberRole.CREATOR);
     }
 
     @Test
@@ -68,10 +64,12 @@ class CapsuleContentTest {
             CapsuleContent expected = CapsuleContent.create(singleCapsuleId, creator.getId(), body);
 
             // when
-            CapsuleContent actual = singleCreator.writeContent(singleCapsule, body);
+            singleCapsule.addContent(creator.getId(), body);
 
             // then
-            assertThat(actual)
+            assertThat(singleCapsule)
+                    .extracting("contents", collection(CapsuleContent.class))
+                    .singleElement()
                     .usingRecursiveComparison()
                     .ignoringFields("createdAt")
                     .isEqualTo(expected);
@@ -89,10 +87,12 @@ class CapsuleContentTest {
             CapsuleContent expected = CapsuleContent.create(multiCapsuleId, creator.getId(), body);
 
             // when
-            CapsuleContent actual = multiCreator.writeContent(multiCapsule, body);
+            multiCapsule.addContent(creator.getId(), body);
 
             // then
-            assertThat(actual)
+            assertThat(multiCapsule)
+                    .extracting("contents", collection(CapsuleContent.class))
+                    .singleElement()
                     .usingRecursiveComparison()
                     .ignoringFields("createdAt")
                     .isEqualTo(expected);
@@ -102,7 +102,7 @@ class CapsuleContentTest {
     @Test
     void 멀티_캡슐_참여자는_자신의_컨텐츠를_작성할_수_있다() {
         // given
-        CapsuleMember participant = multiCapsule.registerMember(participantId, CapsuleMemberRole.PARTICIPANT);
+        multiCapsule.registerMember(participantId, CapsuleMemberRole.PARTICIPANT);
         String body = "친구들과 함께 남기는 컨텐츠";
         UUID contentId = UUID.fromString("00000000-0000-0000-0000-000000000004");
 
@@ -111,10 +111,12 @@ class CapsuleContentTest {
             CapsuleContent expected = CapsuleContent.create(multiCapsuleId, participantId, body);
 
             // when
-            CapsuleContent actual = participant.writeContent(multiCapsule, body);
+            multiCapsule.addContent(participantId, body);
 
             // then
-            assertThat(actual)
+            assertThat(multiCapsule)
+                    .extracting("contents", collection(CapsuleContent.class))
+                    .singleElement()
                     .usingRecursiveComparison()
                     .ignoringFields("createdAt")
                     .isEqualTo(expected);
@@ -123,12 +125,8 @@ class CapsuleContentTest {
 
     @Test
     void 멀티_캡슐_멤버가_아니면_컨텐츠를_작성할_수_없다() {
-        // given
-        CapsuleMember member = CapsuleMember.create(multiCapsuleId, participantId,
-                CapsuleMemberRole.PARTICIPANT);
-
         // when, then
-        assertThatThrownBy(() -> member.writeContent(multiCapsule, "다른 캡슐의 컨텐츠"))
+        assertThatThrownBy(() -> multiCapsule.addContent(participantId, "다른 캡슐의 컨텐츠"))
                 .isInstanceOf(IllegalStateException.class);
     }
 
@@ -139,7 +137,7 @@ class CapsuleContentTest {
         ReflectionTestUtils.setField(singleCapsule, "status", status);
 
         // when, then
-        assertThatThrownBy(() -> singleCreator.writeContent(singleCapsule, "추가 컨텐츠"))
+        assertThatThrownBy(() -> singleCapsule.addContent(creator.getId(), "추가 컨텐츠"))
                 .isInstanceOf(IllegalStateException.class);
     }
 
@@ -152,10 +150,12 @@ class CapsuleContentTest {
             mockedTime.when(LocalDateTime::now).thenReturn(now);
 
             // when
-            CapsuleContent actual = multiCreator.writeContent(multiCapsule, "마감 직전 컨텐츠");
+            multiCapsule.addContent(creator.getId(), "마감 직전 컨텐츠");
 
             // then
-            assertThat(actual).isNotNull();
+            assertThat(multiCapsule)
+                    .extracting("contents", collection(CapsuleContent.class))
+                    .hasSize(1);
         }
     }
 
