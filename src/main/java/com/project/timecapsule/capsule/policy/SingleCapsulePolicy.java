@@ -32,7 +32,7 @@ public final class SingleCapsulePolicy implements CapsulePolicy {
     }
 
     @Override
-    public boolean isBuryDeadlineReached() {
+    public boolean isBuryDeadlineReached(LocalDateTime now) {
         return false;
     }
 
