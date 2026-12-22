@@ -1,6 +1,7 @@
 package com.project.timecapsule.user;
 
 import com.project.timecapsule.capsule.Capsule;
+import com.project.timecapsule.capsule.CapsuleMember;
 import com.project.timecapsule.capsule.Location;
 import com.project.timecapsule.capsule.policy.CapsulePolicy;
 import lombok.Getter;
@@ -24,5 +25,9 @@ public class User {
     public Capsule createCapsule(String title, LocalDateTime openAt, Location location,
                                  CapsulePolicy policy) {
         return Capsule.create(id, title, openAt, location, policy);
+    }
+
+    public CapsuleMember joinCapsule(Capsule capsule) {
+        return capsule.join(id);
     }
 }
