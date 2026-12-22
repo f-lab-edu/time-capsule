@@ -22,7 +22,6 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.InstanceOfAssertFactories.collection;
 import static org.mockito.Mockito.mockStatic;
 
 @DisplayName("캡슐 참여 테스트")
