@@ -8,7 +8,9 @@ import com.project.timecapsule.enums.ErrorCode;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -32,6 +34,7 @@ public class Capsule {
     private UUID deletedBy;
 
     private final Set<UUID> memberIds = new HashSet<>();
+    private final List<CapsuleContent> contents = new ArrayList<>();
 
     public Capsule(UUID createdBy, String title, LocalDateTime openAt, Location location,
                    CapsulePolicy policy) {
@@ -104,6 +107,29 @@ public class Capsule {
         CapsuleMember member = CapsuleMember.create(id, userId, role);
         memberIds.add(userId);
         return member;
+    }
+
+    public void addContent(UUID userId, String body) {
+        validateCanWriteContent(userId);
+        CapsuleContent content = CapsuleContent.create(id, userId, body);
+        contents.add(content);
+    }
+
+    private void validateCanWriteContent(UUID userId) {
+        //유저 확인
+        if (!memberIds.contains(userId)) {
+            throw new IllegalStateException(ErrorCode.NOT_CAPSULE_MEMBER.getMessage());
+        }
+
+        //캡슐 상태 확인
+        if (status != CapsuleStatus.DRAFT) {
+            throw new IllegalStateException(ErrorCode.CAPSULE_NOT_WRITABLE.getMessage());
+        }
+
+        //묻기 예정 시각 도달 여부 확인
+        if (policy.isBuryDeadlineReached(LocalDateTime.now())) {
+            throw new IllegalStateException(ErrorCode.CAPSULE_WRITE_DEADLINE_PASSED.getMessage());
+        }
     }
 
     public boolean isHost(UUID userId) {

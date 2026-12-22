@@ -2,7 +2,6 @@ package com.project.timecapsule.capsule;
 
 import com.project.timecapsule.enums.CapsuleMemberRole;
 
-import java.util.Objects;
 import java.util.UUID;
 
 public final class CapsuleMember {
@@ -21,7 +20,4 @@ public final class CapsuleMember {
         return new CapsuleMember(capsuleId, userId, role);
     }
 
-    boolean isUser(UUID userId) {
-        return Objects.equals(this.userId, userId);
-    }
 }
