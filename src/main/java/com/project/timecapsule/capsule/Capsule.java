@@ -136,4 +136,13 @@ public class Capsule {
         return policy.isHost(createdBy, userId);
     }
 
+    public CapsuleMember join(UUID userId) {
+        if (mode != CapsuleMode.MULTI || status != CapsuleStatus.DRAFT
+                || policy.isBuryDeadlineReached(LocalDateTime.now())) {
+            throw new IllegalStateException(ErrorCode.JOIN_NOT_AVAILABLE.getMessage());
+        }
+
+        return registerMember(userId, CapsuleMemberRole.PARTICIPANT);
+    }
+
 }
