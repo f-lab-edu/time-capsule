@@ -39,7 +39,11 @@ public enum ErrorCode {
     NOT_CAPSULE_MEMBER(HttpStatus.FORBIDDEN, "캡슐 멤버만 컨텐츠를 작성할 수 있습니다."),
     CAPSULE_NOT_WRITABLE(HttpStatus.CONFLICT, "작성 중인 캡슐에만 컨텐츠를 추가할 수 있습니다."),
     CAPSULE_WRITE_DEADLINE_PASSED(HttpStatus.CONFLICT, "묻기 예정 시각이 지난 캡슐에는 컨텐츠를 작성할 수 없습니다."),
-    CONTENT_BODY_REQUIRED(HttpStatus.BAD_REQUEST, "컨텐츠 내용은 필수입니다.");
+    CONTENT_BODY_REQUIRED(HttpStatus.BAD_REQUEST, "컨텐츠 내용은 필수입니다."),
+
+    // 담기 완료
+    CONTENTS_COMPLETED_NOT_WRITABLE(HttpStatus.CONFLICT, "이미 담기를 완료하여 컨텐츠를 작성할 수 없습니다."),
+    CONTENTS_COMPLETION_NOT_MEMBER(HttpStatus.FORBIDDEN, "캡슐 멤버만 담기 완료를 표시하거나 취소할 수 있습니다.");
 
     private final HttpStatus status;
     private final String message;

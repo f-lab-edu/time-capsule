@@ -16,7 +16,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.InstanceOfAssertFactories.collection;
+import static org.assertj.core.api.InstanceOfAssertFactories.map;
 import static org.mockito.Mockito.mockStatic;
 
 @DisplayName("캡슐 멤버 테스트")
@@ -57,9 +57,8 @@ class CapsuleMemberTest {
 
             // then
             assertThat(capsule)
-                    .extracting("memberIds", collection(UUID.class))
-                    .singleElement()
-                    .isEqualTo(expectedUserId);
+                    .extracting("members", map(UUID.class, Boolean.class))
+                    .containsOnlyKeys(expectedUserId);
         }
     }
 
@@ -82,8 +81,8 @@ class CapsuleMemberTest {
                     .usingRecursiveComparison()
                     .isEqualTo(expectedMember);
             assertThat(capsule)
-                    .extracting("memberIds", collection(UUID.class))
-                    .contains(participantId);
+                    .extracting("members", map(UUID.class, Boolean.class))
+                    .containsKey(participantId);
         }
     }
 
@@ -98,9 +97,8 @@ class CapsuleMemberTest {
 
         // then
         assertThat(actual)
-                .extracting("memberIds", collection(UUID.class))
-                .singleElement()
-                .isEqualTo(expectedUserId);
+                .extracting("members", map(UUID.class, Boolean.class))
+                .containsOnlyKeys(expectedUserId);
     }
 
     @ParameterizedTest

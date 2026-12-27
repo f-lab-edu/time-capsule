@@ -18,7 +18,9 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.entry;
 import static org.assertj.core.api.InstanceOfAssertFactories.collection;
+import static org.assertj.core.api.InstanceOfAssertFactories.map;
 import static org.mockito.Mockito.mockStatic;
 
 @DisplayName("캡슐 컨텐츠 작성 테스트")
@@ -157,6 +159,55 @@ class CapsuleContentTest {
                     .extracting("contents", collection(CapsuleContent.class))
                     .hasSize(1);
         }
+    }
+
+    @Test
+    void 멀티_캡슐_멤버가_담기_완료를_표시한다() {
+        // given
+        multiCapsule.registerMember(participantId, CapsuleMemberRole.PARTICIPANT);
+
+        // when
+        multiCapsule.completeContents(participantId);
+
+        // then
+        assertThat(multiCapsule)
+                .extracting("members", map(UUID.class, Boolean.class))
+                .containsOnly(entry(creator.getId(), false), entry(participantId, true));
+    }
+
+    @Test
+    void 이미_담기_완료한_멤버가_다시_담기_완료해도_완료_상태가_유지된다() {
+        // given
+        multiCapsule.registerMember(participantId, CapsuleMemberRole.PARTICIPANT);
+        multiCapsule.completeContents(participantId);
+
+        // when
+        multiCapsule.completeContents(participantId);
+
+        // then
+        assertThat(multiCapsule)
+                .extracting("members", map(UUID.class, Boolean.class))
+                .containsEntry(participantId, true);
+    }
+
+    @Test
+    void 캡슐_멤버가_아니면_담기_완료를_표시하거나_취소할_수_없다() {
+        // when, then
+        assertThatThrownBy(() -> multiCapsule.completeContents(participantId))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> multiCapsule.cancelContentsCompletion(participantId))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void 담기_완료한_멤버는_컨텐츠를_작성할_수_없다() {
+        // given
+        multiCapsule.registerMember(participantId, CapsuleMemberRole.PARTICIPANT);
+        multiCapsule.completeContents(participantId);
+
+        // when, then
+        assertThatThrownBy(() -> multiCapsule.addContent(participantId, "추가 컨텐츠"))
+                .isInstanceOf(IllegalStateException.class);
     }
 
 }
