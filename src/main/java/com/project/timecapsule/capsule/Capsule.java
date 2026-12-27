@@ -169,4 +169,46 @@ public class Capsule {
         members.put(userId, false);
     }
 
+    public void open(LocalDateTime now) {
+
+        if (status == CapsuleStatus.OPENED) {
+            return;
+        }
+
+        //개봉 가능 여부 확인
+        if (!isOpenable(now)) {
+            throw new IllegalStateException(ErrorCode.CAPSULE_NOT_OPENABLE.getMessage());
+        }
+
+        status = CapsuleStatus.OPENED;
+    }
+
+    public List<CapsuleContent> getContents(UUID userId, LocalDateTime now) {
+
+        if (!members.containsKey(userId)) {
+            throw new IllegalStateException(ErrorCode.CONTENTS_VIEW_NOT_MEMBER.getMessage());
+        }
+
+        //개봉 가능 여부 확인
+        if (!isOpenable(now)) {
+            throw new IllegalStateException(ErrorCode.CAPSULE_NOT_OPENABLE.getMessage());
+        }
+
+        return contents;
+    }
+
+    private boolean isOpenable(LocalDateTime now) {
+        //캡슐 상태 확인
+        if (status != CapsuleStatus.BURIED && status != CapsuleStatus.OPENED) {
+            return false;
+        }
+
+        //개봉 시각 도달 여부 확인
+        if (now.isBefore(openAt)) {
+            return false;
+        }
+
+        return true;
+    }
+
 }
