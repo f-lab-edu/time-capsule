@@ -33,6 +33,7 @@ public class Capsule {
     private LocalDateTime deletedAt;
     private UUID deletedBy;
 
+    //key: memberId, value: 캡슐 담기 완료 여부
     private final Map<UUID, Boolean> members = new HashMap<>();
     private final List<CapsuleContent> contents = new ArrayList<>();
 
