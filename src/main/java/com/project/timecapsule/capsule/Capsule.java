@@ -189,7 +189,7 @@ public class Capsule {
             throw new IllegalStateException(ErrorCode.CONTENTS_VIEW_NOT_MEMBER.getMessage());
         }
 
-        //개봉 가능 여부 확인
+        //캡슐 개봉 확정
         if (!isOpenable(now)) {
             throw new IllegalStateException(ErrorCode.CAPSULE_NOT_OPENABLE.getMessage());
         }
