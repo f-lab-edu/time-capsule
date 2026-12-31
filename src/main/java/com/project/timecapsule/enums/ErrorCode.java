@@ -43,7 +43,11 @@ public enum ErrorCode {
 
     // 담기 완료
     CONTENTS_COMPLETED_NOT_WRITABLE(HttpStatus.CONFLICT, "이미 담기를 완료하여 컨텐츠를 작성할 수 없습니다."),
-    CONTENTS_COMPLETION_NOT_MEMBER(HttpStatus.FORBIDDEN, "캡슐 멤버만 담기 완료를 표시하거나 취소할 수 있습니다.");
+    CONTENTS_COMPLETION_NOT_MEMBER(HttpStatus.FORBIDDEN, "캡슐 멤버만 담기 완료를 표시하거나 취소할 수 있습니다."),
+
+    // 캡슐 개봉
+    CAPSULE_NOT_OPENABLE(HttpStatus.CONFLICT, "묻힌 캡슐은 개봉 시각 이후에만 열 수 있습니다."),
+    CONTENTS_VIEW_NOT_MEMBER(HttpStatus.FORBIDDEN, "캡슐 멤버만 컨텐츠를 열람할 수 있습니다.");
 
     private final HttpStatus status;
     private final String message;
