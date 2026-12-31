@@ -9,9 +9,9 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 
 public class Capsule {
@@ -33,7 +33,8 @@ public class Capsule {
     private LocalDateTime deletedAt;
     private UUID deletedBy;
 
-    private final Set<UUID> memberIds = new HashSet<>();
+    //key: memberId, value: 캡슐 담기 완료 여부
+    private final Map<UUID, Boolean> members = new HashMap<>();
     private final List<CapsuleContent> contents = new ArrayList<>();
 
     public Capsule(UUID createdBy, String title, LocalDateTime openAt, Location location,
@@ -95,17 +96,17 @@ public class Capsule {
 
     protected CapsuleMember registerMember(UUID userId, CapsuleMemberRole role) {
         //같은 유저가 이미 등록되어있는지 확인
-        if (memberIds.contains(userId)) {
+        if (members.containsKey(userId)) {
             throw new IllegalStateException(ErrorCode.ALREADY_CAPSULE_MEMBER.getMessage());
         }
 
         //캡슐 정원 확인
-        if (!policy.canAddMember(memberIds.size())) {
+        if (!policy.canAddMember(members.size())) {
             throw new IllegalStateException(ErrorCode.CAPSULE_IS_FULL.getMessage());
         }
 
         CapsuleMember member = CapsuleMember.create(id, userId, role);
-        memberIds.add(userId);
+        members.put(userId, false);
         return member;
     }
 
@@ -117,7 +118,7 @@ public class Capsule {
 
     private void validateCanWriteContent(UUID userId) {
         //유저 확인
-        if (!memberIds.contains(userId)) {
+        if (!members.containsKey(userId)) {
             throw new IllegalStateException(ErrorCode.NOT_CAPSULE_MEMBER.getMessage());
         }
 
@@ -129,6 +130,11 @@ public class Capsule {
         //묻기 예정 시각 도달 여부 확인
         if (policy.isBuryDeadlineReached(LocalDateTime.now())) {
             throw new IllegalStateException(ErrorCode.CAPSULE_WRITE_DEADLINE_PASSED.getMessage());
+        }
+
+        //담기 완료 여부 확인
+        if (members.get(userId)) {
+            throw new IllegalStateException(ErrorCode.CONTENTS_COMPLETED_NOT_WRITABLE.getMessage());
         }
     }
 
@@ -143,6 +149,24 @@ public class Capsule {
         }
 
         return registerMember(userId, CapsuleMemberRole.PARTICIPANT);
+    }
+
+    public void completeContents(UUID userId) {
+        //유저 확인
+        if (!members.containsKey(userId)) {
+            throw new IllegalStateException(ErrorCode.CONTENTS_COMPLETION_NOT_MEMBER.getMessage());
+        }
+
+        members.put(userId, true);
+    }
+
+    public void cancelContentsCompletion(UUID userId) {
+        //유저 확인
+        if (!members.containsKey(userId)) {
+            throw new IllegalStateException(ErrorCode.CONTENTS_COMPLETION_NOT_MEMBER.getMessage());
+        }
+
+        members.put(userId, false);
     }
 
 }
